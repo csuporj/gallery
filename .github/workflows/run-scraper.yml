@@ -46,25 +46,3 @@ jobs:
           repository: ./gallery-dir
           commit_message: "Auto-update: New thumbnails and albums.json"
           file_pattern: "src/albums.json public/**/*.jpg"
-
-      - name: Setup Node
-        if: steps.auto-commit.outputs.changes_detected == 'true'
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-
-      - name: Build React App
-        if: steps.auto-commit.outputs.changes_detected == 'true'
-        working-directory: ./gallery-dir
-        run: |
-          npm ci
-          npm run build
-
-      - name: Deploy to Cloudflare Pages
-        if: steps.auto-commit.outputs.changes_detected == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: ./gallery-dir
-          command: pages deploy dist --project-name=csuporj-gallery
